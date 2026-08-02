@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>College Priority List</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        :root {
+            --bg-color: #0b0f19;
+            --card-bg: rgba(17, 24, 39, 0.7);
+            --border-color: rgba(255, 255, 255, 0.08);
+            --text-primary: #f3f4f6;
+            --text-secondary: #9ca3af;
+            --accent-primary: #6366f1;
+            --accent-glow: rgba(99, 102, 241, 0.15);
+            --gold-gradient: linear-gradient(135deg, #f59e0b, #d97706);
+            --silver-gradient: linear-gradient(135deg, #9ca3af, #4b5563);
+            --bronze-gradient: linear-gradient(135deg, #b45309, #78350f);
+            --accent-gradient: linear-gradient(135deg, #6366f1, #3b82f6);
+            --row-hover-bg: rgba(255, 255, 255, 0.02);
+            --row-alt-bg: rgba(255, 255, 255, 0.005);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            min-height: 100vh;
+            padding: 2rem 1.5rem;
+            overflow-x: hidden;
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(99, 102, 241, 0.08) 0%, transparent 40%),
+                radial-gradient(circle at 90% 80%, rgba(59, 130, 246, 0.08) 0%, transparent 40%);
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+        }
+
+        header {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        h1 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 2.25rem;
+            font-weight: 800;
+            background: linear-gradient(to right, #fff, #9ca3af);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -0.02em;
+        }
+
+        .subtitle {
+            color: var(--text-secondary);
+            font-size: 1rem;
+        }
+
+        /* Dashboard controls */
+        .controls-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 1.25rem;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5);
+        }
+
+        .search-wrapper {
+            position: relative;
+            flex: 1;
+            min-width: 300px;
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-secondary);
+            width: 18px;
+            height: 18px;
+            pointer-events: none;
+        }
+
+        .search-input {
+            width: 100%;
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 0.75rem 1rem 0.75rem 2.75rem;
+            color: var(--text-primary);
+            font-size: 0.95rem;
+            font-family: inherit;
+            transition: all 0.2s ease;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 0 3px var(--accent-glow);
+        }
+
+        .stats-summary {
+            display: flex;
+            gap: 1.5rem;
+            align-items: center;
+        }
+
+        .stat-item {
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+        }
+
+        .stat-label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-secondary);
+        }
+
+        .stat-value {
+            font-size: 1.25rem;
+            font-weight: 700;
+            font-family: 'Outfit', sans-serif;
+            color: #fff;
+        }
+
+        /* Table Card */
+        .table-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.7);
+        }
+
+        .table-container {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        th {
+            background: rgba(255, 255, 255, 0.015);
+            padding: 1.1rem 1.25rem;
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-secondary);
+            border-bottom: 1px solid var(--border-color);
+            user-select: none;
+            cursor: pointer;
+            transition: background 0.2s, color 0.2s;
+        }
+
+        th:hover {
+            background: rgba(255, 255, 255, 0.04);
+            color: #fff;
+        }
+
+        th.sort-asc::after {
+            content: ' ▴';
+            color: var(--accent-primary);
+        }
+
+        th.sort-desc::after {
+            content: ' ▾';
+            color: var(--accent-primary);
+        }
+
+        td {
+            padding: 1rem 1.25rem;
+            font-size: 0.95rem;
+            border-bottom: 1px solid var(--border-color);
+            vertical-align: middle;
+            transition: all 0.15s ease;
+        }
+
+        tr {
+            transition: background-color 0.15s ease;
+        }
+
+        tr:nth-child(even) {
+            background-color: var(--row-alt-bg);
+        }
+
+        tr:hover {
+            background-color: var(--row-hover-bg);
+        }
+
+        tr:hover td {
+            color: #fff;
+        }
+
+        /* Column specific styling */
+        .col-priority {
+            width: 90px;
+        }
+
+        .col-id {
+            width: 120px;
+            font-family: monospace;
+            color: var(--text-secondary);
+        }
+
+        .col-name {
+            font-weight: 600;
+            color: #fff;
+        }
+
+        .col-location {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .col-package {
+            font-family: 'Outfit', sans-serif;
+            font-weight: 600;
+        }
+
+        .col-highest {
+            font-family: 'Outfit', sans-serif;
+            font-weight: 600;
+        }
+
+        /* Badges */
+        .badge-priority {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: #fff;
+        }
+
+        .badge-p1 {
+            background: var(--gold-gradient);
+            box-shadow: 0 0 10px rgba(245, 158, 11, 0.4);
+        }
+
+        .badge-p2 {
+            background: var(--silver-gradient);
+            box-shadow: 0 0 10px rgba(156, 163, 175, 0.3);
+        }
+
+        .badge-p3 {
+            background: var(--bronze-gradient);
+            box-shadow: 0 0 10px rgba(180, 83, 9, 0.3);
+        }
+
+        .badge-default {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            color: var(--text-secondary);
+        }
+
+        .badge-top10 {
+            background: var(--accent-gradient);
+            box-shadow: 0 0 10px rgba(99, 102, 241, 0.3);
+        }
+
+        .package-value {
+            color: #10b981;
+            background: rgba(16, 185, 129, 0.1);
+            padding: 0.25rem 0.6rem;
+            border-radius: 6px;
+            display: inline-block;
+        }
+
+        .highest-value {
+            color: #3b82f6;
+            background: rgba(59, 130, 246, 0.1);
+            padding: 0.25rem 0.6rem;
+            border-radius: 6px;
+            display: inline-block;
+        }
+
+        .highest-empty {
+            color: rgba(255, 255, 255, 0.15);
+            font-weight: normal;
+        }
+
+        .no-results {
+            padding: 3rem;
+            text-align: center;
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+        }
+
+        /* Scrollbar styles */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.2);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 1rem;
+            }
+            .controls-card {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .stats-summary {
+                justify-content: space-between;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>Engineering Colleges Priority List</h1>
+        <p class="subtitle">Ranked index of engineering colleges with placement details and location tracking.</p>
+    </header>
+
+    <!-- Controls & Stats -->
+    <div class="controls-card">
+        <div class="search-wrapper">
+            <i data-lucide="search" class="search-icon"></i>
+            <input type="text" id="searchInput" class="search-input" placeholder="Search by college name, ID, or location..." oninput="filterTable()">
+        </div>
+        <div class="stats-summary">
+            <div class="stat-item">
+                <span class="stat-label">Total Colleges</span>
+                <span class="stat-value" id="totalCount">84</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-label">Max Average Package</span>
+                <span class="stat-value" style="color: #10b981;">₹21.0 LPA</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Table Card -->
+    <div class="table-card">
+        <div class="table-container">
+            <table id="collegeTable">
+                <thead>
+                    <tr>
+                        <th onclick="sortTable(0)" class="col-priority">Priority</th>
+                        <th onclick="sortTable(1)" class="col-id">College ID</th>
+                        <th onclick="sortTable(2)">College Name</th>
+                        <th onclick="sortTable(3)">Location</th>
+                        <th onclick="sortTable(4)">Avg CSE Package</th>
+                        <th onclick="sortTable(5)">Highest Package</th>
+                    </tr>
+                </thead>
+                <tbody id="tableBody">
+                    <!-- Rows injected here -->
+                </tbody>
+            </table>
+            <div id="noResults" class="no-results" style="display: none;">
+                <i data-lucide="frown" style="margin: 0 auto 0.5rem; width: 32px; height: 32px; display: block;"></i>
+                No matching colleges found. Try a different query.
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // College dataset
+    const collegeData = [{"priority": 1, "id": "30948", "name": "Jadavpur University", "location": "Kolkata, West Bengal", "avg_package": "₹21.0 LPA", "highest_package": "₹1.8 Crore"}, {"priority": 2, "id": "11700", "name": "Symbiosis Institute of Technology", "location": "Pune, Maharashtra", "avg_package": "₹11.0 - ₹13.0 LPA", "highest_package": "₹50.0 LPA"}, {"priority": 3, "id": "30237", "name": "Walchand Institute of Technology", "location": "Solapur, Maharashtra", "avg_package": "₹5.0 - ₹6.5 LPA", "highest_package": "-"}, {"priority": 4, "id": "30345", "name": "Vishwakarma Institute of Technology (VIT)", "location": "Pune, Maharashtra", "avg_package": "₹9.0 - ₹12.0 LPA", "highest_package": "₹51.0 LPA"}, {"priority": 5, "id": "11702", "name": "Thadomal Shahani Engineering College", "location": "Mumbai, Maharashtra", "avg_package": "₹7.5 - ₹10.0 LPA", "highest_package": "₹45.0 LPA"}, {"priority": 6, "id": "10964", "name": "The National Institute of Engineering (NIE)", "location": "Mysuru, Karnataka", "avg_package": "₹10.0 - ₹11.0 LPA", "highest_package": "₹70.0 LPA"}, {"priority": 7, "id": "31174", "name": "NMAM Institute of Technology", "location": "Nitte, Karnataka", "avg_package": "₹6.5 - ₹8.0 LPA", "highest_package": "₹52.0 LPA"}, {"priority": 8, "id": "30766", "name": "Coimbatore Institute of Technology (CIT)", "location": "Coimbatore, Tamil Nadu", "avg_package": "₹6.0 - ₹7.5 LPA", "highest_package": "₹52.0 LPA"}, {"priority": 9, "id": "32562", "name": "Sreenidhi Institute of Science & Technology", "location": "Hyderabad, Telangana", "avg_package": "₹5.5 - ₹7.0 LPA", "highest_package": "₹40.0 LPA"}, {"priority": 10, "id": "44267", "name": "Hindustan Institute of Technology and Science", "location": "Chennai, Tamil Nadu", "avg_package": "₹4.5 - ₹5.5 LPA", "highest_package": "-"}, {"priority": 11, "id": "30460", "name": "Kumaraguru College of Technology", "location": "Coimbatore, Tamil Nadu", "avg_package": "₹6.0 - ₹8.0 LPA", "highest_package": "₹21.0 LPA"}, {"priority": 12, "id": "30902", "name": "C.V. Raman Global University", "location": "Bhubaneswar, Odisha", "avg_package": "₹5.0 - ₹6.5 LPA", "highest_package": "-"}, {"priority": 13, "id": "30252", "name": "Fr. C. Rodrigues Institute of Technology", "location": "Navi Mumbai, Maharashtra", "avg_package": "₹5.0 - ₹6.0 LPA", "highest_package": "₹12.0 LPA"}, {"priority": 14, "id": "31289", "name": "Govt. Engineering College Thrissur", "location": "Thrissur, Kerala", "avg_package": "₹5.5 - ₹7.0 LPA", "highest_package": "-"}, {"priority": 15, "id": "32163", "name": "Vasavi College of Engineering", "location": "Hyderabad, Telangana", "avg_package": "₹8.5 - ₹10.5 LPA", "highest_package": "₹52.0 LPA"}, {"priority": 16, "id": "31164", "name": "TKM College of Engineering", "location": "Kollam, Kerala", "avg_package": "₹5.0 - ₹6.0 LPA", "highest_package": "-"}, {"priority": 17, "id": "30083", "name": "Sardar Patel Institute of Technology (SPIT)", "location": "Mumbai, Maharashtra", "avg_package": "₹16.0 LPA", "highest_package": "₹61.55 LPA"}, {"priority": 18, "id": "30075", "name": "MET's Institute of Engineering", "location": "Nashik, Maharashtra", "avg_package": "₹3.5 - ₹4.5 LPA", "highest_package": "-"}, {"priority": 19, "id": "31312", "name": "CMR Institute of Technology", "location": "Bengaluru, Karnataka", "avg_package": "₹6.0 - ₹7.0 LPA", "highest_package": "₹29.0 LPA"}, {"priority": 20, "id": "30624", "name": "KCG College of Technology", "location": "Chennai, Tamil Nadu", "avg_package": "₹4.0 - ₹5.0 LPA", "highest_package": "-"}, {"priority": 21, "id": "31687", "name": "Sri Vasavi Engineering College", "location": "Tadepalligudem, AP", "avg_package": "₹4.0 - ₹5.0 LPA", "highest_package": "-"}, {"priority": 22, "id": "31417", "name": "University BDT College of Engineering", "location": "Davanagere, Karnataka", "avg_package": "₹3.5 - ₹4.5 LPA", "highest_package": "-"}, {"priority": 23, "id": "31469", "name": "Mangalore Institute of Tech & Science", "location": "Mangaluru, Karnataka", "avg_package": "₹4.0 - ₹5.0 LPA", "highest_package": "-"}, {"priority": 24, "id": "31016", "name": "KLE Dr. M. S. Sheshgiri College of Engg", "location": "Belagavi, Karnataka", "avg_package": "₹4.0 - ₹5.0 LPA", "highest_package": "-"}, {"priority": 25, "id": "31296", "name": "Rao Bahadur Y Mahabaleswarappa Engg College", "location": "Ballari, Karnataka", "avg_package": "₹3.5 - ₹4.5 LPA", "highest_package": "-"}, {"priority": 26, "id": "30770", "name": "Haldia Institute of Technology", "location": "Haldia, West Bengal", "avg_package": "₹5.0 - ₹6.0 LPA", "highest_package": "-"}, {"priority": 27, "id": "30795", "name": "Sri Venkateswara College of Engineering", "location": "Sriperumbudur, Tamil Nadu", "avg_package": "₹5.5 - ₹7.0 LPA", "highest_package": "-"}, {"priority": 28, "id": "30851", "name": "RCC Institute of Information Technology", "location": "Kolkata, West Bengal", "avg_package": "₹4.5 - ₹5.5 LPA", "highest_package": "-"}, {"priority": 29, "id": "31046", "name": "NSS College of Engineering", "location": "Palakkad, Kerala", "avg_package": "₹4.5 - ₹5.5 LPA", "highest_package": "-"}, {"priority": 30, "id": "30115", "name": "S B Jain Institute of Tech, Mgmt & Research", "location": "Nagpur, Maharashtra", "avg_package": "₹3.5 - ₹4.5 LPA", "highest_package": "-"}, {"priority": 31, "id": "30669", "name": "Easwari Engineering College", "location": "Chennai, Tamil Nadu", "avg_package": "₹5.0 - ₹6.5 LPA", "highest_package": "-"}, {"priority": 32, "id": "12393", "name": "National Engineering College", "location": "Kovilpatti, Tamil Nadu", "avg_package": "₹4.0 - ₹5.0 LPA", "highest_package": "-"}, {"priority": 33, "id": "31145", "name": "Alva's Institute of Engg & Tech", "location": "Moodbidri, Karnataka", "avg_package": "₹3.5 - ₹4.5 LPA", "highest_package": "-"}, {"priority": 34, "id": "30841", "name": "Govt. College of Engineering", "location": "Tirunelveli, Tamil Nadu", "avg_package": "₹4.0 - ₹5.0 LPA", "highest_package": "-"}, {"priority": 35, "id": "31007", "name": "MVJ College of Engineering", "location": "Bengaluru, Karnataka", "avg_package": "₹4.5 - ₹6.0 LPA", "highest_package": "-"}, {"priority": 36, "id": "31239", "name": "Vemana Institute of Technology", "location": "Bengaluru, Karnataka", "avg_package": "₹4.0 - ₹5.0 LPA", "highest_package": "-"}, {"priority": 37, "id": "30411", "name": "Velalar College of Engg & Tech", "location": "Erode, Tamil Nadu", "avg_package": "₹3.5 - ₹4.5 LPA", "highest_package": "-"}, {"priority": 38, "id": "30451", "name": "M. Kumarasamy College of Engineering", "location": "Karur, Tamil Nadu", "avg_package": "₹4.0 - ₹5.0 LPA", "highest_package": "-"}, {"priority": 39, "id": "30429", "name": "M.I.E.T. Engineering College", "location": "Tiruchirappalli, Tamil Nadu", "avg_package": "₹3.0 - ₹4.0 LPA", "highest_package": "-"}, {"priority": 40, "id": "30242", "name": "Sharad Institute of Technology College of Engg", "location": "Kolhapur, Maharashtra", "avg_package": "₹3.5 - ₹4.5 LPA", "highest_package": "-"}, {"priority": 41, "id": "30017", "name": "Deogiri Institute of Engg & Mgmt Studies", "location": "Chhatrapati Sambhajinagar", "avg_package": "₹3.5 - ₹4.5 LPA", "highest_package": "-"}, {"priority": 42, "id": "31515", "name": "Dr. Ambedkar Institute of Technology", "location": "Bengaluru, Karnataka", "avg_package": "₹5.0 - ₹6.5 LPA", "highest_package": "-"}, {"priority": 43, "id": "32588", "name": "University College of Engineering", "location": "Kakinada, AP", "avg_package": "₹5.5 - ₹7.0 LPA", "highest_package": "-"}, {"priority": 44, "id": "30022", "name": "K. K. Wagh Institute of Engg Education", "location": "Nashik, Maharashtra", "avg_package": "₹4.5 - ₹6.0 LPA", "highest_package": "-"}, {"priority": 45, "id": "30042", "name": "Pillai HOC College of Engg & Tech", "location": "Raigad, Maharashtra", "avg_package": "₹3.5 - ₹4.5 LPA", "highest_package": "-"}, {"priority": 46, "id": "31477", "name": "S.D.M. College of Engg & Tech", "location": "Dharwad, Karnataka", "avg_package": "₹5.0 - ₹6.5 LPA", "highest_package": "-"}, {"priority": 47, "id": "30294", "name": "Shri Sant Gajanan Maharaj College of Engg", "location": "Shegaon, Maharashtra", "avg_package": "₹4.0 - ₹5.0 LPA", "highest_package": "-"}, {"priority": 48, "id": "31494", "name": "S J C Institute of Technology", "location": "Chickballapur, Karnataka", "avg_package": "₹4.0 - ₹5.0 LPA", "highest_package": "-"}, {"priority": 49, "id": "30034", "name": "Annasaheb Dange College of Engineering", "location": "Sangli, Maharashtra", "avg_package": "₹3.5 - ₹4.5 LPA", "highest_package": "-"}, {"priority": 50, "id": "30758", "name": "PSNA College of Engg & Tech", "location": "Dindigul, Tamil Nadu", "avg_package": "₹3.5 - ₹4.5 LPA", "highest_package": "-"}, {"priority": 51, "id": "31370", "name": "Atria Institute of Technology", "location": "Bengaluru, Karnataka", "avg_package": "₹4.5 - ₹5.5 LPA", "highest_package": "-"}, {"priority": 52, "id": "30270", "name": "SVERI's College of Engineering", "location": "Pandharpur, Maharashtra", "avg_package": "₹3.5 - ₹4.0 LPA", "highest_package": "-"}, {"priority": 53, "id": "31961", "name": "Guru Nanak Institute of Technology", "location": "Hyderabad, Telangana", "avg_package": "₹4.0 - ₹5.0 LPA", "highest_package": "-"}, {"priority": 54, "id": "30603", "name": "Manakula Vinayagar Institute of Tech", "location": "Puducherry", "avg_package": "₹3.5 - ₹4.5 LPA", "highest_package": "-"}, {"priority": 55, "id": "31274", "name": "Nagarjuna College of Engg & Tech", "location": "Bengaluru, Karnataka", "avg_package": "₹4.0 - ₹5.0 LPA", "highest_package": "-"}, {"priority": 56, "id": "31336", "name": "Mar Athanasius College of Engineering", "location": "Kothamangalam, Kerala", "avg_package": "₹5.0 - ₹6.5 LPA", "highest_package": "-"}, {"priority": 57, "id": "31078", "name": "Sree Buddha College of Engineering", "location": "Pattoor, Kerala", "avg_package": "₹3.5 - ₹4.0 LPA", "highest_package": "-"}, {"priority": 58, "id": "30081", "name": "Dr. D. Y. Patil Institute of Engg & Tech", "location": "Pimpri, Pune, MH", "avg_package": "₹4.5 - ₹6.0 LPA", "highest_package": "-"}, {"priority": 59, "id": "32791", "name": "Malla Reddy Engineering College", "location": "Hyderabad, Telangana", "avg_package": "₹4.0 - ₹5.0 LPA", "highest_package": "-"}, {"priority": 60, "id": "44943", "name": "Shobhit Institute of Engg & Tech", "location": "Meerut, Uttar Pradesh", "avg_package": "₹3.0 - ₹4.0 LPA", "highest_package": "-"}, {"priority": 61, "id": "31473", "name": "Prestige Institute of Engg Mgmt & Research", "location": "Indore, Madhya Pradesh", "avg_package": "₹3.5 - ₹4.5 LPA", "highest_package": "-"}, {"priority": 62, "id": "32700", "name": "Mahatma Gandhi Institute of Tech (MGIT)", "location": "Hyderabad, Telangana", "avg_package": "₹6.0 - ₹7.0 LPA", "highest_package": "₹42.6 LPA"}, {"priority": 63, "id": "30914", "name": "Gandhi Institute for Technology (GIFT)", "location": "Bhubaneswar, Odisha", "avg_package": "₹3.5 - ₹4.5 LPA", "highest_package": "-"}, {"priority": 64, "id": "33312", "name": "National Institute of Science & Tech (NIST)", "location": "Berhampur, Odisha", "avg_package": "₹4.0 - ₹5.0 LPA", "highest_package": "-"}, {"priority": 65, "id": "32298", "name": "Sagi Ramakrishnam Raju Engg College", "location": "Bhimavaram, AP", "avg_package": "₹5.0 - ₹6.0 LPA", "highest_package": "-"}, {"priority": 66, "id": "30994", "name": "Gyan Ganga Institute of Tech & Sciences", "location": "Jabalpur, Madhya Pradesh", "avg_package": "₹3.5 - ₹4.5 LPA", "highest_package": "-"}, {"priority": 67, "id": "31508", "name": "Lakshmi Narain College of Tech & Science", "location": "Bhopal, Madhya Pradesh", "avg_package": "₹4.0 - ₹5.0 LPA", "highest_package": "-"}, {"priority": 68, "id": "30944", "name": "Technocrats Institute of Tech (Excellence)", "location": "Bhopal, Madhya Pradesh", "avg_package": "₹3.0 - ₹4.0 LPA", "highest_package": "-"}, {"priority": 69, "id": "31398", "name": "Meerut Institute of Engg & Tech (MIET)", "location": "Meerut, Uttar Pradesh", "avg_package": "₹4.0 - ₹5.0 LPA", "highest_package": "-"}, {"priority": 70, "id": "32441", "name": "Swami Keshvanand Institute of Tech (SKIT)", "location": "Jaipur, Rajasthan", "avg_package": "₹4.5 - ₹5.5 LPA", "highest_package": "-"}, {"priority": 71, "id": "32490", "name": "Panipat Institute of Engg & Tech (PIET)", "location": "Panipat, Haryana", "avg_package": "₹4.0 - ₹5.0 LPA", "highest_package": "-"}, {"priority": 72, "id": "32319", "name": "Arya College of Engineering", "location": "Jaipur, Rajasthan", "avg_package": "₹3.5 - ₹4.5 LPA", "highest_package": "-"}, {"priority": 73, "id": "30049", "name": "Sanjivani Rural Education Society's COE", "location": "Kopargaon, Maharashtra", "avg_package": "₹4.0 - ₹5.0 LPA", "highest_package": "-"}, {"priority": 74, "id": "32701", "name": "Geetanjali Institute of Technical Studies", "location": "Udaipur, Rajasthan", "avg_package": "₹3.0 - ₹4.0 LPA", "highest_package": "-"}, {"priority": 75, "id": "32539", "name": "Jodhpur Institute of Engg & Tech", "location": "Jodhpur, Rajasthan", "avg_package": "₹3.5 - ₹4.5 LPA", "highest_package": "-"}, {"priority": 76, "id": "32634", "name": "Ganga Institute of Tech and Mgmt", "location": "Jhajjar, Haryana", "avg_package": "₹3.0 - ₹4.0 LPA", "highest_package": "-"}, {"priority": 77, "id": "31881", "name": "GL Bajaj Institute of Tech & Mgmt", "location": "Greater Noida, UP", "avg_package": "₹6.5 - ₹8.0 LPA", "highest_package": "₹46.38 LPA"}, {"priority": 78, "id": "33208", "name": "Hyderabad Institute of Tech & Mgmt", "location": "Hyderabad, Telangana", "avg_package": "₹3.5 - ₹4.5 LPA", "highest_package": "-"}, {"priority": 79, "id": "32464", "name": "Parul Institute of Technology", "location": "Vadodara, Gujarat", "avg_package": "₹3.5 - ₹4.5 LPA", "highest_package": "-"}, {"priority": 80, "id": "31542", "name": "Parul Institute of Engg & Tech", "location": "Vadodara, Gujarat", "avg_package": "₹3.5 - ₹4.5 LPA", "highest_package": "-"}, {"priority": 81, "id": "32290", "name": "Vardhaman College of Engineering", "location": "Hyderabad, Telangana", "avg_package": "₹6.0 - ₹7.0 LPA", "highest_package": "₹52.0 LPA"}, {"priority": 82, "id": "31292", "name": "Sri Venkateshwara College of Engineering", "location": "Bengaluru, Karnataka", "avg_package": "₹4.0 - ₹5.0 LPA", "highest_package": "-"}, {"priority": 83, "id": "31482", "name": "Bansal Institute of Engineering & Tech", "location": "Lucknow, Uttar Pradesh", "avg_package": "₹3.0 - ₹4.0 LPA", "highest_package": "-"}, {"priority": 84, "id": "30937", "name": "Shri Shankaracharya Group of Inst.", "location": "Bhilai, Chhattisgarh", "avg_package": "₹3.5 - ₹4.5 LPA", "highest_package": "-"}];
+
+    // Inject row data
+    function renderTable(data) {
+        const tbody = document.getElementById("tableBody");
+        tbody.innerHTML = "";
+        
+        if (data.length === 0) {
+            document.getElementById("noResults").style.display = "block";
+            return;
+        } else {
+            document.getElementById("noResults").style.display = "none";
+        }
+
+        data.forEach(college => {
+            let priorityBadgeClass = "badge-default";
+            if (college.priority === 1) priorityBadgeClass = "badge-p1";
+            else if (college.priority === 2) priorityBadgeClass = "badge-p2";
+            else if (college.priority === 3) priorityBadgeClass = "badge-p3";
+            else if (college.priority <= 10) priorityBadgeClass = "badge-top10";
+
+            const highestVal = college.highest_package;
+            const highestDisplay = highestVal !== "-" 
+                ? `<span class="highest-value">${highestVal}</span>` 
+                : `<span class="highest-empty">-</span>`;
+
+            const row = document.createElement("tr");
+            row.innerHTML = `
+                <td><span class="badge-priority ${priorityBadgeClass}">${college.priority}</span></td>
+                <td class="col-id">${college.id}</td>
+                <td class="col-name">${college.name}</td>
+                <td class="col-location">${college.location}</td>
+                <td><span class="package-value">${college.avg_package}</span></td>
+                <td>${highestDisplay}</td>
+            `;
+            tbody.appendChild(row);
+        });
+        
+        document.getElementById("totalCount").innerText = data.length;
+        // Refresh icons
+        lucide.createIcons();
+    }
+
+    // Filter table search
+    function filterTable() {
+        const query = document.getElementById("searchInput").value.toLowerCase();
+        const filtered = collegeData.filter(c => {
+            return c.name.toLowerCase().includes(query) || 
+                   c.location.toLowerCase().includes(query) || 
+                   c.id.toString().includes(query);
+        });
+        renderTable(filtered);
+    }
+
+    // Table sorting state
+    let sortDirection = false;
+    let lastSortCol = -1;
+
+    function sortTable(colIndex) {
+        const keys = ["priority", "id", "name", "location", "avg_package", "highest_package"];
+        const key = keys[colIndex];
+        
+        if (lastSortCol === colIndex) {
+            sortDirection = !sortDirection;
+        } else {
+            sortDirection = true; // true = asc, false = desc
+            lastSortCol = colIndex;
+        }
+
+        // Highlight header
+        const headers = document.querySelectorAll("th");
+        headers.forEach((h, idx) => {
+            h.classList.remove("sort-asc", "sort-desc");
+            if (idx === colIndex) {
+                h.classList.add(sortDirection ? "sort-asc" : "sort-desc");
+            }
+        });
+
+        // Custom parser helpers for packages (e.g. ₹9.5 - ₹11.0 LPA)
+        function parsePackageValue(pkgStr) {
+            if (!pkgStr || pkgStr === "-") return 0;
+            // Extract first decimal number or value
+            const match = pkgStr.match(/[\d\.]+/);
+            if (!match) return 0;
+            let val = parseFloat(match[0]);
+            // If it's Crore, convert to LPA (1 Crore = 100 Lakhs)
+            if (pkgStr.includes("Crore")) {
+                val = val * 100;
+            }
+            return val;
+        }
+
+        collegeData.sort((a, b) => {
+            let valA = a[key];
+            let valB = b[key];
+
+            if (key === "priority") {
+                return sortDirection ? valA - valB : valB - valA;
+            }
+            
+            if (key === "id") {
+                return sortDirection ? parseInt(valA) - parseInt(valB) : parseInt(valB) - parseInt(valA);
+            }
+
+            if (key === "avg_package" || key === "highest_package") {
+                const numA = parsePackageValue(valA);
+                const numB = parsePackageValue(valB);
+                return sortDirection ? numA - numB : numB - numA;
+            }
+
+            // String string localeCompare
+            valA = valA.toString().toLowerCase();
+            valB = valB.toString().toLowerCase();
+            if (valA < valB) return sortDirection ? -1 : 1;
+            if (valA > valB) return sortDirection ? 1 : -1;
+            return 0;
+        });
+
+        filterTable();
+    }
+
+    // Initial render
+    renderTable(collegeData);
+    // Set priority column header visual sorting direction
+    document.querySelector("th").classList.add("sort-asc");
+</script>
+</body>
+</html>
